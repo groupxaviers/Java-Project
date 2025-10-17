@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - TripMate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/bookings.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-route"></i>
+                <span>TripMate</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="home.html" class="nav-link">Home</a></li>
+                <li><a href="destinations.html" class="nav-link">Destinations</a></li>
+                <li><a href="groups.html" class="nav-link">Groups</a></li>
+                <li><a href="hotels.html" class="nav-link">Hotels</a></li>
+                <li><a href="bookings.html" class="nav-link active">Bookings</a></li>
+                <li><a href="#" class="nav-link" id="authBtn">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-ticket-alt"></i> My Bookings</h1>
+            <p>View and manage your travel bookings</p>
+        </div>
+
+        <div class="bookings-list" id="bookingsContainer">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading your bookings...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/common.js"></script>
+    <script>
+        async function loadBookings() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            const container = document.getElementById('bookingsContainer');
+
+            if (!user) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-lock"></i>
+                        <p>Please login to view your bookings</p>
+                        <button class="btn btn-primary" onclick="window.location.href='home.html'">Go to Home</button>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/api/bookings', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                
+
+                const bookings = await response.json();
+                displayBookings(bookings);
+            } catch (err) {
+                container.innerHTML = '<div class="error">Failed to load bookings</div>';
+            }
+        }
+
+        function displayBookings(bookings) {
+            const container = document.getElementById('bookingsContainer');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-suitcase-rolling"></i>
+                        <p>No bookings yet. Book a hotel now!</p>
+                        <button class="btn btn-primary" onclick="window.location.href='hotels.html'">Browse Hotels</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bookings.map(b => `
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <h3>${b.hotel_name || 'Hotel Booking'}</h3>
+                        <span class="status-badge status-${b.status}">${b.status.toUpperCase()}</span>
+                    </div>
+
+                    <div class="booking-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Destination</strong>
+                                <p>${b.destination_name || 'N/A'}</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <div>
+                                <strong>Check-in</strong>
+                                <p>${formatDate(b.check_in)}</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fas fa-calendar-times"></i>
+                            <div>
+                                <strong>Check-out</strong>
+                                <p>${formatDate(b.check_out)}</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <i class="fas fa-rupee-sign"></i>
+                            <div>
+                                <strong>Total Price</strong>
+                                <p>₹${b.total_price}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="booking-actions">
+                        ${b.status === 'confirmed' ? `
+                            <button class="btn btn-outline" onclick="cancelBooking(${b.id})">
+                                <i class="fas fa-times"></i> Cancel Booking
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-primary" onclick="viewBookingDetails(${b.id})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/bookings/${id}/cancel`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Booking cancelled successfully');
+                    loadBookings();
+                } else {
+                    showNotification(result.error || 'Failed to cancel booking', 'error');
+                }
+            } catch (err) {
+                showNotification('Error: ' + err.message, 'error');
+            }
+        }
+
+        function viewBookingDetails(id) {
+            window.location.href = `booking-detail.html?id=${id}`;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+
+            if (type === 'error') {
+                notification.style.background = '#ef4444';
+            }
+
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        loadBookings();
+    </script>
+</body>
+
+</html>

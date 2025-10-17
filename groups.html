@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Groups - TripMate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/groups.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-route"></i>
+                <span>TripMate</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="home.html" class="nav-link active">🏠 Home</a></li>
+                <li><a href="destinations.html" class="nav-link">🌍 Destinations</a></li>
+                <li><a href="groups.html" class="nav-link">👥 Groups</a></li>
+                <li><a href="hotels.html" class="nav-link">🏨 Hotels</a></li>
+                <li><a href="bookings.html" class="nav-link">📆 Bookings</a></li>
+                <li><a href="#" class="nav-link" id="authBtn">🔐 Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-users"></i> Travel Groups</h1>
+                <p>Find or create your perfect travel group</p>
+            </div>
+            <button class="btn btn-primary" onclick="createGroup()">
+                <i class="fas fa-plus"></i> Create New Group
+            </button>
+        </div>
+
+        <div class="groups-grid" id="groupsContainer">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading travel groups...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/common.js"></script>
+    <script>
+        async function loadGroups() {
+            try {
+                const response = await fetch('http://localhost:5000/api/groups');
+                const groups = await response.json();
+                displayGroups(groups);
+            } catch (err) {
+                document.getElementById('groupsContainer').innerHTML =
+                    '<div class="error">Failed to load groups</div>';
+            }
+        }
+
+        function displayGroups(groups) {
+            const container = document.getElementById('groupsContainer');
+
+            if (groups.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No groups available. Create one!</p></div>';
+                return;
+            }
+
+            container.innerHTML = groups.map(group => `
+                <div class="card">
+                    <img src="${group.image_url}" alt="${group.destination_name}" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">${group.group_name}</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> ${group.destination_name}</p>
+                        <div class="group-meta">
+                            <span><i class="fas fa-users"></i> ${group.member_count} members</span>
+                            <span><i class="fas fa-calendar"></i> ${group.start_date}</span>
+                        </div>
+                        <span class="status-badge status-${group.status}">${group.status}</span>
+                        <button class="btn btn-primary" onclick="viewGroup(${group.id})">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewGroup(id) {
+            window.location.href = `group-detail.html?id=${id}`;
+        }
+
+        function createGroup() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) {
+                alert('Please login to create a group');
+                return;
+            }
+            window.location.href = 'create-group.html';
+        }
+
+        loadGroups();
+    </script>
+</body>
+
+</html>

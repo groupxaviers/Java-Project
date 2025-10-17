@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations - TripMate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/destinations.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-route"></i>
+                <span>TripMate</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="home.html" class="nav-link">Home</a></li>
+                <li><a href="destinations.html" class="nav-link active">Destinations</a></li>
+                <li><a href="groups.html" class="nav-link">Groups</a></li>
+                <li><a href="hotels.html" class="nav-link">Hotels</a></li>
+                <li><a href="bookings.html" class="nav-link">Bookings</a></li>
+                <li><a href="#" class="nav-link" id="authBtn">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    
+
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-map-marker-alt"></i> Popular Destinations</h1>
+            <p>Discover India's most beautiful places</p>
+        </div>
+
+        <!-- Destinations Grid -->
+        <div class="destinations-grid" id="destinationsContainer">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading destinations...</p>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script src="../js/common.js"></script>
+    <script>
+        // Load destinations on page load (Static images from HTML folder)
+        async function loadDestinations() {
+            try {
+                const response = await fetch('http://localhost:5000/api/destinations');
+                const destinations = await response.json();
+                displayDestinations(destinations);
+            } catch (err) {
+                document.getElementById('destinationsContainer').innerHTML = 
+                    '<div class="error">Failed to load destinations. Please check if backend is running.</div>';
+            }
+        }
+
+        function getLocalImage(name) {
+            return `../images/${name.toLowerCase().replace(/ /g, '_')}.jpg`;
+        }
+
+        function displayDestinations(destinations) {
+            const container = document.getElementById('destinationsContainer');
+
+            if (destinations.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No destinations available</p></div>';
+                return;
+            }
+
+            container.innerHTML = destinations.map(dest => `
+                <div class="card">
+                    <img src="${getLocalImage(dest.name)}" alt="${dest.name}" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">${dest.name}</h3>
+                        <p>${dest.description}</p>
+                        <div class="card-meta">
+                            <span><i class="fas fa-calendar"></i> ${dest.duration_days} Days</span>
+                            <span><i class="fas fa-sun"></i> ${dest.best_season}</span>
+                        </div>
+                        <div class="card-price">₹${dest.price_per_person} per person</div>
+                        <button class="btn btn-primary" onclick="viewDestination(${dest.id})">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewDestination(id) {
+            window.location.href = `destination-detail.html?id=${id}`;
+        }
+
+        // Load on page load
+        loadDestinations();
+    </script>
+</body>
+</html>

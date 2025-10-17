@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripMate - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/home.css">
+    <link rel="stylesheet" href="../css/hotels.css">
+
+</head>
+
+<body> <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand"> <i class="fas fa-route"></i> <span>TripMate</span> </div>
+            <ul class="nav-menu">
+                <li><a href="home.html" class="nav-link active">🏠 Home</a></li>
+                <li><a href="destinations.html" class="nav-link">🌍 Destinations</a></li>
+                <li><a href="groups.html" class="nav-link">👥 Groups</a></li>
+                <li><a href="hotels.html" class="nav-link">🏨 Hotels</a></li>
+                <li><a href="bookings.html" class="nav-link">📆 Bookings</a></li>
+                <li><a href="#" class="nav-link" id="authBtn">🔐 Login</a></li>
+            </ul>
+        </div>
+    </nav> <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Explore India Together</h1>
+            <p>Connect with travelers and create unforgettable memories</p>
+            <div class="hero-buttons"> <a href="destinations.html" class="btn btn-primary"> <i
+                        class="fas fa-compass"></i> Explore Now </a> <button class="btn btn-secondary"
+                    onclick="showRegister()"> <i class="fas fa-user-plus"></i> Join Community </button> </div>
+        </div>
+    </section> <!-- Features Section -->
+    <section class="features-section">
+        <h2>Why Choose TripMate?</h2>
+        <div class="features-grid">
+            <div class="feature-card"> <i class="fas fa-users"></i>
+                <h3>Connect with Groups</h3>
+                <p>Find like-minded travelers and share experiences</p>
+            </div>
+            <div class="feature-card"> <i class="fas fa-hotel"></i>
+                <h3>Best Hotel Deals</h3>
+                <p>Exclusive discounts on premium accommodations</p>
+            </div>
+            <div class="feature-card"> <i class="fas fa-map"></i>
+                <h3>Curated Tours</h3>
+                <p>Handpicked experiences for groups</p>
+            </div>
+            <div class="feature-card"> <i class="fas fa-shield-alt"></i>
+                <h3>Secure Booking</h3>
+                <p>Safe and verified transactions</p>
+            </div>
+        </div>
+    </section> <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stat">
+            <h3>500+</h3>
+            <p>Active Travelers</p>
+        </div>
+        <div class="stat">
+            <h3>50+</h3>
+            <p>Destinations</p>
+        </div>
+        <div class="stat">
+            <h3>1000+</h3>
+            <p>Trips Completed</p>
+        </div>
+        <div class="stat">
+            <h3>4.8★</h3>
+            <p>Average Rating</p>
+        </div>
+    </section> <select id="amenitiesFilter" onchange="filterHotels()">
+        <option value="">All Amenities</option>
+        <option value="Pool">Pool</option>
+        <option value="Spa">Spa</option>
+        <option value="WiFi">WiFi</option>
+    </select>
+    <script src="../js/common.js"></script>
+</body>
+
+</html>
